@@ -1,7 +1,6 @@
 // server.js
 import express from "express";
 import cors from "cors";
-import rateLimit from "express-rate-limit";
 import xss from "xss-clean";
 import mongoSanitize from "express-mongo-sanitize";
 import dotenv from "dotenv";
@@ -570,4 +569,5 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log("server on http://localhost:" + PORT);
 });
+
 
