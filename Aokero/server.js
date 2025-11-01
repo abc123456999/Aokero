@@ -1,7 +1,6 @@
 // server.js
 import express from "express";
 import cors from "cors";
-import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import xss from "xss-clean";
 import mongoSanitize from "express-mongo-sanitize";
@@ -16,10 +15,7 @@ dotenv.config();
 
 const app = express();
 
-// 安全 header
-app.use(helmet({
-  crossOriginResourcePolicy: false,
-}));
+
 
 // CORS 白名單
 const allowedOrigins = [
@@ -574,3 +570,4 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log("server on http://localhost:" + PORT);
 });
+
