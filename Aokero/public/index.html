@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AOKERO | Better Daily Menswear</title>
+  <link rel="stylesheet" href="base.css">
+  <meta name="description" content="AOKERO 成就更完美的自己：日韓感男裝、飾品、城市日常穿搭選物。">
+  <style>
+    .topbar {
+      background: #fff;
+      color: rgba(15,23,42,.55);
+      font-size: .62rem;
+      text-align: center;
+      padding: .35rem 1rem .3rem;
+      border-bottom: 1px solid rgba(15,23,42,.04);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      backdrop-filter: blur(14px);
+      background: rgba(236,238,243,.95);
+      border-bottom: 1px solid rgba(15,23,42,.035);
+    }
+    .nav {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: .6rem 1.25rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      gap: .4rem;
+      align-items: center;
+    }
+    .logo-square {
+      width: 34px;
+      height: 34px;
+      background: #7486C5; /* 你現在的主色 */
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      letter-spacing: .04em;
+      border-radius: 6px;
+    }
+    .nav-center { display:flex; gap:.9rem; align-items:center; }
+    .nav-center a { text-decoration:none; color:inherit; font-size:.72rem; }
+    .nav-right { display:flex; gap:.5rem; align-items:center; }
+    .search-box {
+      background: #fff;
+      border: 1px solid rgba(15,23,42,.035);
+      border-radius: .5rem;
+      padding: .25rem .5rem;
+      display: flex;
+      gap: .35rem;
+      align-items: center;
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: .7rem;
+      color: inherit;
+      width: 130px;
+    }
+    .hero {
+      max-width: var(--maxw);
+      margin: 1.25rem auto 1.7rem;
+      padding-inline: 1.25rem;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 1rem;
+    }
+    .hero-left {
+      background: #fff;
+      border: 1px solid rgba(15,23,42,.03);
+      border-radius: 1rem;
+      padding: 1.1rem 1.2rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 2.4rem);
+      letter-spacing: -.03em;
+    }
+    .hero-sub { color: var(--muted); font-size: .76rem; max-width: 440px; }
+    .hero-right { display:grid; gap:.7rem; }
+    .hero-banner {
+      background: linear-gradient(130deg, rgba(116,134,197,.35), rgba(255,255,255,1));
+      border: 1px solid rgba(116,134,197,.35);
+      border-radius: 1rem;
+      min-height: 130px;
+      padding: .9rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      transition: transform .3s ease;
+    }
+    .hero-banner:hover { transform: translateY(-4px); }
+    .hero-tag {
+      background: rgba(116,134,197,1);
+      color: #fff;
+      font-size: .6rem;
+      padding: .2rem .5rem .15rem;
+      border-radius: 999px;
+    }
+    .section { max-width: var(--maxw); margin:0 auto; padding:0 1.25rem 2.4rem; }
+    .products { display:grid; grid-template-columns: repeat(auto-fit, minmax(184px, 1fr)); gap: 1rem; margin-top:.9rem; }
+    .nav-toggle { display:none; background:transparent; border:none; font-size:1.4rem; }
+
+    /* 9:16 補齊 */
+    @media (orientation: portrait) and (max-aspect-ratio: 9/16) {
+      .hero {
+        min-height: calc(100vh - 56px - 30px);
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        padding-inline: .7rem;
+      }
+      .hero-right { grid-template-columns: 1fr; }
+      .section { padding: 0 .7rem 1.5rem; }
+      .products { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .7rem; }
+      .nav { padding-inline: .7rem; }
+    }
+    @media (max-width: 1080px) {
+      .hero { grid-template-columns: 1fr; }
+      .nav-center {
+        position: fixed;
+        top: 68px;
+        right: 1rem;
+        background: rgba(255,255,255,.98);
+        border: 1px solid rgba(15,23,42,.02);
+        border-radius: .8rem;
+        padding: .5rem .65rem;
+        flex-direction: column;
+        gap: .4rem;
+        transform: translateY(-120%);
+        opacity: 0;
+        pointer-events: none;
+        transition: .2s;
+      }
+      .nav-center.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+      .nav-toggle { display:block; }
+      .search-box { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">AOKERO · 成就更完美的自己 · 新會員首單 9 折</div>
+  <header>
+    <div class="nav">
+      <div class="logo">
+        <div class="logo-square">AO</div>
+        <div style="font-weight:600;letter-spacing:.02em;">AOKERO</div>
+      </div>
+      <button class="nav-toggle" onclick="toggleMenu()">☰</button>
+      <nav class="nav-center" id="navCenter">
+        <a href="#new" class="nav-link-underline">NEW</a>
+        <a href="#tops" class="nav-link-underline">TOPS</a>
+        <a href="#accessories" class="nav-link-underline">ACCESSORIES</a>
+        <a href="#contact" class="nav-link-underline">ABOUT</a>
+      </nav>
+      <div class="nav-right">
+        <div class="search-box">
+          <span style="font-size:.7rem;opacity:.6;">🔍</span>
+          <input type="text" placeholder="Search" />
+        </div>
+        <a href="cart.html" class="btn-secondary" title="Cart">🛒</a>
+        <a href="login.html" class="btn-secondary">登入</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero reveal-right">
+      <div class="hero-left">
+        <div class="hero-title">AOKERO 25 / SS</div>
+        <p class="hero-sub">清新日韓感男裝與飾品，為「想再好一點」的人做的選物。</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="scrollToSection('new')">立即選購</button>
+          <button class="btn-secondary" onclick="scrollToSection('accessories')">只看飾品</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-banner reveal-right">
+          <div>
+            <div class="hero-tag">ONLINE ONLY</div>
+            <div class="hero-banner-title">Urban clean fit</div>
+            <div style="font-size:.65rem;opacity:.6;">淺灰 / 藍灰 / 軍綠</div>
+          </div>
+          <div style="width:92px;height:78px;border-radius:.6rem;background:linear-gradient(150deg,#7486C5,#4f5f92);"></div>
+        </div>
+        <div class="hero-banner reveal-right" style="min-height: 90px;">
+          <div>
+            <div class="hero-banner-title" style="font-size:.85rem;">會員首單 9 折</div>
+            <div style="font-size:.65rem;opacity:.6;">去登入頁面註冊即可</div>
+          </div>
+          <div style="font-size:1.2rem;opacity:.4;">→</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-right" id="new">
+      <div class="section-head">
+        <div>
+          <div class="section-title">新品上架</div>
+          <div style="font-size:.7rem;color:var(--muted);">AOKERO 後台上架後會顯示在這裡</div>
+        </div>
+        <div class="category-row" id="catRow">
+          <div class="cat-pill active" onclick="filterCategory('all')">全部</div>
+          <div class="cat-pill" onclick="filterCategory('tops')" id="tops">上衣</div>
+          <div class="cat-pill" onclick="filterCategory('pants')">褲款</div>
+          <div class="cat-pill" onclick="filterCategory('accessories')" id="accessories">飾品</div>
+          <div class="cat-pill" onclick="filterCategory('bag')">包袋</div>
+        </div>
+      </div>
+      <div class="products" id="products">
+        <p style="color:var(--muted);font-size:.78rem;">載入中...</p>
+      </div>
+    </section>
+
+    <section class="section reveal-right" id="contact">
+      <div class="section-head">
+        <div>
+          <div class="section-title">關於 AOKERO</div>
+          <div style="font-size:.7rem;color:var(--muted);">成就更完美的自己 · Make a better version</div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid rgba(15,23,42,.03);border-radius:1rem;padding:1rem;max-width:500px;">
+        <p style="margin-top:0;font-size:.75rem;">
+          AOKERO 是一個偏日韓感的男裝選物站，我們會先在後台上架，再同步到這裡。你也可以 IG / WhatsApp 下單。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer style="text-align:center;padding:2rem 1rem 2.8rem;font-size:.62rem;color:rgba(15,23,42,.4);">
+    © AOKERO 2025
+  </footer>
+
+  <script>
+    const API_BASE = "https://你的後端網址"; // ← 這裡要換成你部署好的後端
+
+    function toggleMenu() {
+      document.getElementById("navCenter").classList.toggle("show");
+    }
+    function scrollToSection(id){ const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:"smooth"}); }
+
+    function getToken(){ return localStorage.getItem("um_token"); }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(API_BASE + "/api/products");
+        const data = await res.json();
+        const box = document.getElementById("products");
+        box.innerHTML = "";
+        if (!Array.isArray(data) || data.length === 0) {
+          box.innerHTML = "<p style='color:var(--muted);font-size:.78rem;'>暫時沒有商品，請進 AOKERO 後台新增。</p>";
+          return;
+        }
+        data.forEach((p, idx) => {
+          const div = document.createElement("div");
+          div.className = "product-card-premium reveal-right";
+          div.dataset.cat = p.category || "others";
+          const imgStyle = p.image_url
+            ? `background-image:url('${p.image_url}');background-size:cover;background-position:center;`
+            : "background:linear-gradient(140deg,#7486C5,#4f5f92);";
+          div.innerHTML = `
+            <div class="product-img" style="height:155px;${imgStyle}"></div>
+            <div class="product-hover-action" onclick="addToCart(${p.id}, '${(p.name||'').replace(/'/g,"\\'")}', ${p.price}, '${p.image_url||''}')">＋</div>
+            <div class="product-body" style="padding:.55rem .65rem .7rem;">
+              <div class="product-title" style="font-weight:600;font-size:.75rem;">${p.name}</div>
+              <div class="product-meta" style="font-size:.63rem;color:var(--muted);">${p.description || ""}</div>
+              <div class="product-bottom" style="display:flex;justify-content:space-between;align-items:center;margin-top:.4rem;">
+                <div class="product-price">HK$ ${p.price}</div>
+                <button class="btn-secondary" style="font-size:.6rem;padding:.25rem .5rem;" onclick="addToCart(${p.id}, '${(p.name||'').replace(/'/g,"\\'")}', ${p.price}, '${p.image_url||''}')">加入</button>
+              </div>
+            </div>
+          `;
+          box.appendChild(div);
+        });
+
+        observeReveal();
+      } catch(e) {
+        console.error(e);
+      }
+    }
+
+    function filterCategory(cat) {
+      const cards = document.querySelectorAll(".product-card-premium");
+      cards.forEach(c => {
+        if (cat === "all") c.style.display = "";
+        else c.style.display = (c.dataset.cat || "others") === cat ? "" : "none";
+      });
+      document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+      const pills = document.querySelectorAll(".cat-pill");
+      if (cat === "all") pills[0].classList.add("active");
+    }
+
+    async function addToCart(id, name, price, image_url) {
+      const token = getToken();
+      if (token) {
+        await fetch(API_BASE + "/api/cart/add", {
+          method: "POST",
+          headers: { "Content-Type":"application/json", "Authorization":"Bearer " + token },
+          body: JSON.stringify({ product_id: id, qty: 1 })
+        });
+        alert("已加入購物車");
+      } else {
+        const cart = JSON.parse(localStorage.getItem("um_cart") || "[]");
+        const exist = cart.find(i => i.product_id === id);
+        if (exist) exist.qty += 1;
+        else cart.push({ product_id: id, name, price, qty:1, image_url });
+        localStorage.setItem("um_cart", JSON.stringify(cart));
+        alert("已加入購物車（未登入狀態）");
+      }
+    }
+
+    function observeReveal() {
+      const els = document.querySelectorAll(".reveal-right");
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add("show");
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.16 });
+      els.forEach(el => io.observe(el));
+    }
+
+    loadProducts();
+    observeReveal();
+  </script>
+</body>
+</html>

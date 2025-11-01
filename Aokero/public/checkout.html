@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>結帳 | URBAN M</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="base.css">
+  <script src="theme.js"></script>
+  <style>
+    .wrap { max-width: 540px; margin: 1.5rem auto; background: var(--card); border:1px solid var(--line); border-radius:1rem; padding:1rem; }
+    label { display:block; font-size:.7rem; margin-bottom:.25rem; }
+    input, select, textarea {
+      width:100%;
+      padding:.35rem .45rem;
+      border-radius:.4rem;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(0,0,0,.05);
+      color:inherit;
+      margin-bottom:.6rem;
+    }
+    :root.light input, :root.light select, :root.light textarea {
+      background:#fff;
+      border:1px solid rgba(15,23,42,.03);
+    }
+    .row { display:flex; gap:.5rem; }
+    .row > div { flex:1; }
+  </style>
+</head>
+<body>
+  <div class="wrap fade-in">
+    <h2>結帳</h2>
+    <p style="color:var(--muted);font-size:.78rem;">符合的優惠（會員首單、滿額）會自動套用。</p>
+
+    <label>取件方式</label>
+    <select id="shipMethod" onchange="toggleAddress()">
+      <option value="pickup">門市/自取</option>
+      <option value="sf">順豐/快遞</option>
+      <option value="post">郵寄</option>
+    </select>
+
+    <div id="addrBox" style="display:none;">
+      <label>送貨地址</label>
+      <textarea id="shipAddress" rows="2" placeholder="香港..."></textarea>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>聯絡人</label>
+        <input type="text" id="contactName" placeholder="你的名字">
+      </div>
+      <div>
+        <label>電話</label>
+        <input type="text" id="contactPhone" placeholder="+852 ...">
+      </div>
+    </div>
+
+    <p id="msg" style="min-height:1.1rem;font-size:.7rem;color:var(--danger);"></p>
+    <button class="btn btn-primary" onclick="checkout()">確認結帳</button>
+    <p style="margin-top:1rem;"><a href="cart.html" class="btn btn-secondary">← 回購物車</a></p>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:3000";
+    function getToken(){ return localStorage.getItem("um_token"); }
+
+    function toggleAddress() {
+      const v = document.getElementById("shipMethod").value;
+      document.getElementById("addrBox").style.display = (v === "pickup") ? "none" : "block";
+    }
+
+    async function checkout() {
+      const token = getToken();
+      const shipMethod = document.getElementById("shipMethod").value;
+      const shipAddress = document.getElementById("shipAddress").value;
+      const contactName = document.getElementById("contactName").value;
+      const contactPhone = document.getElementById("contactPhone").value;
+      const msg = document.getElementById("msg");
+      msg.textContent = "";
+
+      if (!token) {
+        msg.textContent = "請先登入才能結帳（也可以改成叫 /api/orders/checkout-guest）";
+        return;
+      }
+
+      try {
+        const res = await fetch(API_BASE + "/api/orders/checkout", {
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json",
+            "Authorization":"Bearer " + token
+          },
+          body: JSON.stringify({
+            shipping_method: shipMethod,
+            shipping_address: shipMethod === "pickup" ? "" : shipAddress,
+            contact_name: contactName,
+            contact_phone: contactPhone
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "結帳失敗");
+
+        if (data.discount_percent && data.discount_percent > 0) {
+          alert(`套用 ${(data.discount_percent*100).toFixed(0)}% 折扣，實收 HK$ ${data.final_total}`);
+        }
+        location.href = data.pay_url;
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    }
+  </script>
+</body>
+</html>

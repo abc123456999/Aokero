@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>付款 | URBAN M</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="base.css">
+  <script src="theme.js"></script>
+  <style>
+    .wrap { max-width: 520px; margin: 1.5rem auto; background: var(--card); border:1px solid var(--line); border-radius:1rem; padding:1rem; }
+    .pay-opt { display:flex; gap:.6rem; margin-bottom:.6rem; }
+    .pay-btn { flex:1; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.05); border-radius:.6rem; padding:.6rem .5rem; cursor:pointer; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="wrap fade-in">
+    <h2>付款</h2>
+    <p id="info" style="color:var(--muted);font-size:.78rem;"></p>
+    <div class="pay-opt">
+      <div class="pay-btn" onclick="choose('fps')">FPS</div>
+      <div class="pay-btn" onclick="choose('card')">信用卡</div>
+      <div class="pay-btn" onclick="choose('payme')">PayMe</div>
+    </div>
+    <p id="chosen" style="font-size:.7rem;margin-bottom:.6rem;"></p>
+    <button class="btn btn-primary" onclick="finishPay()">我已完成付款</button>
+    <p style="margin-top:1rem;"><a href="index.html" class="btn btn-secondary">回首頁</a></p>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const orderId = params.get("order_id");
+    const amount = params.get("amount");
+    document.getElementById("info").textContent =
+      `訂單編號 #${orderId || '-'}，應付金額 HK$ ${amount || '-'}`;
+
+    let payMethod = null;
+    function choose(m) {
+      payMethod = m;
+      document.getElementById("chosen").textContent = "已選擇付款方式：" + m;
+    }
+
+    function finishPay() {
+      alert("收到付款（示範），之後你可以在這裡 call 一個 /api/orders/:id/paid");
+      location.href = "index.html";
+    }
+  </script>
+</body>
+</html>

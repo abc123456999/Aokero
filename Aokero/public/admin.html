@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>管理後台 | URBAN M</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="base.css">
+  <script src="theme.js"></script>
+  <style>
+    .layout { display:flex; min-height:100vh; }
+    .sidebar {
+      width: 210px;
+      background: rgba(0,0,0,.15);
+      border-right:1px solid rgba(255,255,255,.03);
+      padding:1rem .5rem;
+    }
+    :root.light .sidebar {
+      background: rgba(255,255,255,.7);
+      border-right:1px solid rgba(15,23,42,.02);
+    }
+    .main { flex:1; padding:1rem 1.1rem 2rem; }
+    .nav-item {
+      padding:.35rem .65rem;
+      border-radius:.5rem;
+      cursor:pointer;
+      margin-bottom:.25rem;
+    }
+    .nav-item.active {
+      background: rgba(233,176,79,.12);
+      border:1px solid rgba(233,176,79,.3);
+    }
+    table { width:100%; border-collapse: collapse; font-size:.7rem; }
+    th, td { border-bottom:1px solid rgba(255,255,255,.03); padding:.4rem .25rem; }
+    :root.light th, :root.light td { border-bottom:1px solid rgba(15,23,42,.04); }
+    input, select, textarea {
+      width:100%; padding:.35rem .45rem;
+      border-radius:.4rem; border:1px solid rgba(255,255,255,.06);
+      background: rgba(0,0,0,.05);
+      color:inherit; margin-bottom:.5rem; font-size:.72rem;
+    }
+    :root.light input, :root.light select, :root.light textarea {
+      background:#fff; border:1px solid rgba(15,23,42,.03);
+    }
+    .row { display:flex; gap:.5rem; }
+    .row > div { flex:1; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h3 style="margin-top:0;">URBAN M</h3>
+      <div class="nav-item active" onclick="showPanel('products', this)">商品</div>
+      <div class="nav-item" onclick="showPanel('discounts', this)">折扣</div>
+      <div class="nav-item" onclick="showPanel('orders', this)">訂單</div>
+      <button class="btn btn-secondary" style="margin-top:1rem;" onclick="toggleTheme()">🌓 主題</button>
+    </aside>
+    <main class="main">
+      <section id="panel-products">
+        <h2>商品管理</h2>
+        <form id="prodForm" class="card" style="padding:.6rem .75rem;max-width:420px;">
+          <input type="text" id="pname" placeholder="商品名稱" required>
+          <div class="row">
+            <div><input type="number" id="pprice" placeholder="價格" required></div>
+            <div><input type="text" id="pcat" placeholder="分類"></div>
+          </div>
+          <input type="text" id="pimg" placeholder="圖片URL (可空)">
+          <textarea id="pdesc" placeholder="描述 (可空)"></textarea>
+          <button class="btn btn-primary" type="submit">新增商品</button>
+        </form>
+        <h3>目前商品</h3>
+        <table id="prodTable">
+          <thead>
+            <tr><th>ID</th><th>名稱</th><th>價錢</th><th>分類</th><th>狀態</th><th>動作</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="panel-discounts" style="display:none;">
+        <h2>折扣規則</h2>
+        <form id="discForm" class="card" style="padding:.6rem .75rem;max-width:460px;">
+          <input type="text" id="dname" placeholder="規則名稱，如 滿300打9折" required>
+          <div class="row">
+            <div>
+              <label style="font-size:.6rem;">類型</label>
+              <select id="dtype">
+                <option value="threshold">滿額(threshold)</option>
+                <option value="first_order">會員首單(first_order)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:.6rem;">折扣(0.1=九折)</label>
+              <input type="number" step="0.01" id="dpercent" value="0.1">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label style="font-size:.6rem;">適用對象</label>
+              <select id="dapplies">
+                <option value="all">全部</option>
+                <option value="member">會員</option>
+                <option value="guest">訪客</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:.6rem;">滿額金額</label>
+              <input type="number" id="dmin" value="300">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label style="font-size:.6rem;">只用一次(0/1)</label>
+              <input type="number" id="donce" value="0">
+            </div>
+            <div>
+              <label style="font-size:.6rem;">啟用(0/1)</label>
+              <input type="number" id="dactive" value="1">
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">新增/儲存</button>
+        </form>
+        <h3>目前規則</h3>
+        <table id="discTable">
+          <thead>
+            <tr><th>ID</th><th>名稱</th><th>類型</th><th>折%</th><th>滿額</th><th>適用</th><th>啟用</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="panel-orders" style="display:none;">
+        <h2>訂單</h2>
+        <table id="orderTable">
+          <thead>
+            <tr><th>ID</th><th>會員</th><th>總額</th><th>折扣</th><th>實收</th><th>配送</th><th>狀態</th><th>時間</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:3000";
+    const token = localStorage.getItem("um_token");
+    if (!token) {
+      alert("請先登入管理員再打開這頁");
+      location.href = "login.html";
+    }
+
+    function showPanel(id, el) {
+      document.querySelectorAll("main section").forEach(s => s.style.display = "none");
+      document.getElementById("panel-" + id).style.display = "block";
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      el.classList.add("active");
+      if (id === "discounts") loadDiscounts();
+      if (id === "orders") loadOrders();
+      if (id === "products") loadProducts();
+    }
+
+    // 商品
+    async function loadProducts() {
+      const res = await fetch(API_BASE + "/api/products");
+      const data = await res.json();
+      const tb = document.querySelector("#prodTable tbody");
+      tb.innerHTML = "";
+      data.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.id}</td>
+          <td>${p.name}</td>
+          <td>${p.price}</td>
+          <td>${p.category || ""}</td>
+          <td>${p.is_active ? "✔" : "✖"}</td>
+          <td><button class="btn btn-secondary" onclick="toggleProd(${p.id}, ${p.is_active ? 0 : 1})">切換</button></td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+    async function toggleProd(id, to) {
+      await fetch(API_BASE + "/api/products/" + id, {
+        method:"PUT",
+        headers: { "Content-Type":"application/json", "Authorization":"Bearer " + token },
+        body: JSON.stringify({ is_active: to })
+      });
+      loadProducts();
+    }
+    document.getElementById("prodForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById("pname").value,
+        price: Number(document.getElementById("pprice").value),
+        category: document.getElementById("pcat").value,
+        image_url: document.getElementById("pimg").value,
+        description: document.getElementById("pdesc").value,
+        is_active: 1
+      };
+      await fetch(API_BASE + "/api/products", {
+        method:"POST",
+        headers: { "Content-Type":"application/json", "Authorization":"Bearer " + token },
+        body: JSON.stringify(body)
+      });
+      e.target.reset();
+      loadProducts();
+    });
+
+    // 折扣
+    async function loadDiscounts() {
+      const res = await fetch(API_BASE + "/api/discounts", {
+        headers: { "Authorization":"Bearer " + token }
+      });
+      const data = await res.json();
+      const tb = document.querySelector("#discTable tbody");
+      tb.innerHTML = "";
+      data.forEach(d => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${d.id}</td>
+          <td>${d.name}</td>
+          <td>${d.type}</td>
+          <td>${(d.percent*100).toFixed(0)}%</td>
+          <td>${d.min_amount}</td>
+          <td>${d.applies_to}</td>
+          <td>${d.active ? "✔" : "✖"}</td>
+          <td><button class="btn btn-secondary" onclick="delDiscount(${d.id})">刪</button></td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+    async function delDiscount(id) {
+      if (!confirm("確定刪除？")) return;
+      await fetch(API_BASE + "/api/discounts/" + id, {
+        method:"DELETE",
+        headers:{ "Authorization":"Bearer " + token }
+      });
+      loadDiscounts();
+    }
+    document.getElementById("discForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById("dname").value,
+        type: document.getElementById("dtype").value,
+        percent: Number(document.getElementById("dpercent").value),
+        min_amount: Number(document.getElementById("dmin").value),
+        applies_to: document.getElementById("dapplies").value,
+        once_per_user: Number(document.getElementById("donce").value),
+        active: Number(document.getElementById("dactive").value)
+      };
+      await fetch(API_BASE + "/api/discounts", {
+        method:"POST",
+        headers: { "Content-Type":"application/json", "Authorization":"Bearer " + token },
+        body: JSON.stringify(body)
+      });
+      e.target.reset();
+      loadDiscounts();
+    });
+
+    // 訂單
+    async function loadOrders() {
+      const res = await fetch(API_BASE + "/api/orders", {
+        headers: { "Authorization":"Bearer " + token }
+      });
+      const data = await res.json();
+      const tb = document.querySelector("#orderTable tbody");
+      tb.innerHTML = "";
+      data.forEach(o => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${o.id}</td>
+          <td>${o.user_id || "訪客"}</td>
+          <td>${o.total}</td>
+          <td>${o.discount_percent ? (o.discount_percent*100).toFixed(0)+"%" : "-"}</td>
+          <td>${o.final_total}</td>
+          <td>${o.shipping_method || ""}</td>
+          <td>${o.status}</td>
+          <td>${o.created_at}</td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    // 進頁面先載商品
+    loadProducts();
+  </script>
+</body>
+</html>

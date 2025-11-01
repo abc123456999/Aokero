@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>購物車 | URBAN M</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="base.css">
+  <script src="theme.js"></script>
+  <style>
+    .wrap { max-width: var(--maxw); margin: 1.2rem auto 2.5rem; padding: 0 1rem; }
+    .card { background: var(--card); border:1px solid var(--line); border-radius:1rem; padding:1rem; }
+    .cart-item { display:flex; gap:1rem; align-items:center; border-bottom:1px solid rgba(255,255,255,.03); padding:.65rem 0; }
+    .thumb { width:65px; height:65px; background:rgba(255,255,255,.05); border-radius:.7rem; background-size:cover;background-position:center; }
+    .title { font-weight:600; }
+    .muted { color:var(--muted); font-size:.7rem; }
+    .qty-input { width:60px; padding:.25rem .35rem; border-radius:.4rem; border:1px solid rgba(255,255,255,.08); background:rgba(0,0,0,.1); color:inherit; text-align:center; }
+    .flex-between { display:flex; justify-content:space-between; align-items:center; }
+    @media (max-width: 620px) {
+      .cart-item { flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap fade-in">
+    <h2>購物車</h2>
+    <div class="card" id="cartBox">讀取中...</div>
+    <div style="margin-top:1rem;display:flex;gap:.7rem;">
+      <a href="index.html" class="btn btn-secondary">← 繼續逛</a>
+      <button class="btn btn-primary" onclick="goCheckout()">去結帳</button>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:3000";
+    let loggedIn = false;
+    let cart = [];
+
+    function getToken(){ return localStorage.getItem("um_token"); }
+
+    async function loadCart() {
+      const token = getToken();
+      if (token) {
+        loggedIn = true;
+        const res = await fetch(API_BASE + "/api/cart", {
+          headers: { "Authorization":"Bearer " + token }
+        });
+        const data = await res.json();
+        cart = data.map(d => ({
+          product_id: d.product_id,
+          name: d.name,
+          price: d.price,
+          qty: d.qty,
+          image_url: d.image_url
+        }));
+      } else {
+        loggedIn = false;
+        cart = JSON.parse(localStorage.getItem("um_cart") || "[]");
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartBox");
+      if (!cart.length) {
+        box.innerHTML = "<p class='muted'>購物車是空的</p>";
+        return;
+      }
+      let html = "";
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        html += `
+          <div class="cart-item">
+            <div class="thumb" style="${item.image_url ? `background-image:url('${item.image_url}')` : ""}"></div>
+            <div style="flex:1;">
+              <div class="title">${item.name}</div>
+              <div class="muted">HK$ ${item.price}</div>
+            </div>
+            <div>
+              <input class="qty-input" type="number" min="1" value="${item.qty}" onchange="updateQty(${item.product_id}, this.value)">
+            </div>
+            <div style="width:90px;text-align:right;">HK$ ${(item.price * item.qty).toFixed(0)}</div>
+            <button class="btn btn-secondary" onclick="removeItem(${item.product_id})">✕</button>
+          </div>
+        `;
+      });
+      html += `<div class="flex-between" style="margin-top:.6rem;"><strong>總計</strong><strong>HK$ ${total.toFixed(0)}</strong></div>`;
+      box.innerHTML = html;
+    }
+
+    async function updateQty(pid, qty) {
+      qty = Number(qty);
+      if (qty <= 0) return;
+      if (loggedIn) {
+        const token = getToken();
+        await fetch(API_BASE + "/api/cart/item/" + pid, {
+          method:"PUT",
+          headers: {
+            "Content-Type":"application/json",
+            "Authorization":"Bearer " + token
+          },
+          body: JSON.stringify({ qty })
+        });
+        loadCart();
+      } else {
+        cart = cart.map(i => i.product_id === pid ? { ...i, qty } : i);
+        localStorage.setItem("um_cart", JSON.stringify(cart));
+        renderCart();
+      }
+    }
+
+    async function removeItem(pid) {
+      if (loggedIn) {
+        const token = getToken();
+        await fetch(API_BASE + "/api/cart/item/" + pid, {
+          method:"DELETE",
+          headers: { "Authorization":"Bearer " + token }
+        });
+        loadCart();
+      } else {
+        cart = cart.filter(i => i.product_id !== pid);
+        localStorage.setItem("um_cart", JSON.stringify(cart));
+        renderCart();
+      }
+    }
+
+    function goCheckout() { location.href = "checkout.html"; }
+
+    loadCart();
+  </script>
+</body>
+</html>

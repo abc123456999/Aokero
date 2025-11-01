@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登入 | URBAN M</title>
+  <link rel="stylesheet" href="base.css">
+  <script src="theme.js"></script>
+  <style>
+    body {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      padding:1rem;
+    }
+    .box {
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:1rem;
+      width:min(360px,100%);
+      padding:1.2rem 1.25rem 1.3rem;
+    }
+    label { display:block; font-size:.7rem; margin-bottom:.25rem; }
+    input {
+      width:100%;
+      padding:.4rem .5rem;
+      border-radius:.4rem;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.1);
+      color:inherit;
+      margin-bottom:.7rem;
+    }
+    :root.light input {
+      background:#fff;
+      border:1px solid rgba(15,23,42,.03);
+    }
+    .muted { color:var(--muted); font-size:.65rem; margin-top:.6rem; }
+  </style>
+</head>
+<body>
+  <div class="box fade-in">
+    <h1 style="margin-top:0;">登入</h1>
+    <label>Email</label>
+    <input type="email" id="email" placeholder="you@example.com">
+    <label>密碼</label>
+    <input type="password" id="password" placeholder="••••••">
+    <p id="msg" style="min-height:1.1rem;font-size:.68rem;color:var(--danger);"></p>
+    <button class="btn btn-primary" style="width:100%;" onclick="login()">登入</button>
+    <p class="muted">還沒有帳號？<a href="register.html">去註冊</a></p>
+    <p class="muted"><a href="index.html">← 回首頁</a></p>
+  </div>
+  <script>
+    const API_BASE = "http://localhost:3000";
+
+    async function login() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const msg = document.getElementById("msg");
+      msg.textContent = "";
+      try {
+        const res = await fetch(API_BASE + "/api/auth/login", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "登入失敗");
+        localStorage.setItem("um_token", data.token);
+
+        // 有 guest cart → 合併
+        const guestCart = JSON.parse(localStorage.getItem("um_cart") || "[]");
+        if (guestCart.length > 0) {
+          await fetch(API_BASE + "/api/cart/merge", {
+            method:"POST",
+            headers: {
+              "Content-Type":"application/json",
+              "Authorization":"Bearer " + data.token
+            },
+            body: JSON.stringify({ items: guestCart })
+          });
+          localStorage.removeItem("um_cart");
+        }
+
+        if (data.user && data.user.role === "admin") {
+          location.href = "admin.html";
+        } else {
+          location.href = "index.html";
+        }
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    }
+  </script>
+</body>
+</html>

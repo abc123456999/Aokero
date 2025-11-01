@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>註冊 | URBAN M</title>
+  <link rel="stylesheet" href="base.css">
+  <script src="theme.js"></script>
+  <style>
+    body {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      padding:1rem;
+    }
+    .box {
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:1rem;
+      width:min(420px,100%);
+      padding:1.1rem 1.25rem 1.3rem;
+    }
+    label { display:block; font-size:.7rem; margin-bottom:.25rem; }
+    input, textarea {
+      width:100%;
+      padding:.4rem .5rem;
+      border-radius:.4rem;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.1);
+      color:inherit;
+      margin-bottom:.6rem;
+    }
+    :root.light input { background:#fff; border:1px solid rgba(15,23,42,.03); }
+    .row { display:flex; gap:.5rem; }
+    .row > div { flex:1; }
+    .verify-row { display:flex; gap:.5rem; align-items:center; }
+    .verify-code { background:rgba(255,255,255,.08); padding:.45rem .6rem; border-radius:.4rem; letter-spacing:.15em; font-weight:700; }
+    .muted { color:var(--muted); font-size:.65rem; margin-top:.6rem; }
+  </style>
+</head>
+<body>
+  <div class="box fade-in">
+    <h1>建立帳號</h1>
+    <div class="row">
+      <div>
+        <label>姓</label>
+        <input type="text" id="lastName" placeholder="陳">
+      </div>
+      <div>
+        <label>名</label>
+        <input type="text" id="firstName" placeholder="柏霖">
+      </div>
+    </div>
+    <label>電郵地址</label>
+    <input type="email" id="email" placeholder="you@example.com">
+    <label>再輸入電郵地址</label>
+    <input type="email" id="email2" placeholder="you@example.com">
+    <label>密碼</label>
+    <input type="password" id="password" placeholder="至少 6 碼">
+    <label>再輸入密碼</label>
+    <input type="password" id="password2" placeholder="再輸入一次">
+    <label>驗證碼</label>
+    <div class="verify-row">
+      <input type="text" id="verify" placeholder="輸入右邊的數字">
+      <div class="verify-code" id="verifyDisplay"></div>
+      <button type="button" class="btn btn-secondary" style="width:auto;" onclick="makeCode()">換</button>
+    </div>
+    <p id="msg" style="min-height:1.1rem;font-size:.68rem;color:var(--danger);"></p>
+    <button class="btn btn-primary" style="width:100%;" onclick="register()">註冊</button>
+    <p class="muted">已經有帳號？<a href="login.html">去登入</a></p>
+    <p class="muted"><a href="index.html">← 回首頁</a></p>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:3000";
+    let currentCode = "";
+
+    function makeCode() {
+      currentCode = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById("verifyDisplay").textContent = currentCode;
+    }
+
+    async function register() {
+      const lastName = document.getElementById("lastName").value.trim();
+      const firstName = document.getElementById("firstName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const email2 = document.getElementById("email2").value.trim();
+      const pwd = document.getElementById("password").value;
+      const pwd2 = document.getElementById("password2").value;
+      const verify = document.getElementById("verify").value.trim();
+      const msg = document.getElementById("msg");
+      msg.textContent = "";
+
+      if (!email || !email2 || !pwd || !pwd2) {
+        msg.textContent = "請填寫所有必填欄位";
+        return;
+      }
+      if (email !== email2) { msg.textContent = "兩次電郵不一致"; return; }
+      if (pwd !== pwd2) { msg.textContent = "兩次密碼不一致"; return; }
+      if (verify !== currentCode) { msg.textContent = "驗證碼不正確"; return; }
+
+      try {
+        const res = await fetch(API_BASE + "/api/auth/register", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body:JSON.stringify({
+            email,
+            password: pwd,
+            first_name: firstName,
+            last_name: lastName,
+            verify_code: verify,
+            expected_code: currentCode
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "註冊失敗");
+        msg.style.color = "var(--success)";
+        msg.textContent = "註冊成功，請登入";
+        setTimeout(() => location.href = "login.html", 700);
+      } catch (e) {
+        msg.style.color = "var(--danger)";
+        msg.textContent = e.message;
+      }
+    }
+
+    makeCode();
+  </script>
+</body>
+</html>

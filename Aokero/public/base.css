@@ -1,0 +1,246 @@
+:root {
+  /* 顏色系統 */
+  --bg: #eceef3;              /* 主背景淺灰 */
+  --surface: #ffffff;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: rgba(15,23,42,.45);
+  --accent: #7c3aed;          /* 主紫色 */
+  --accent-soft: rgba(124,58,237,.08);
+  --line: rgba(15,23,42,.05);
+  --radius-lg: 1.25rem;
+  --radius-md: .75rem;
+  --maxw: 1180px;
+  --danger: #dc2626;
+  --success: #22c55e;
+  scroll-behavior: smooth;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* 按鈕 */
+.btn {
+  border: none;
+  border-radius: 9999px;
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .15s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  padding: .45rem 1rem;
+}
+.btn-primary:hover {
+  filter: brightness(1.03);
+}
+.btn-secondary {
+  background: #fff;
+  border: 1px solid rgba(15,23,42,.05);
+  color: inherit;
+  padding: .4rem .9rem;
+  border-radius: 9999px;
+}
+
+/* 高級 hover 動畫 - 導覽 */
+.nav-link-underline {
+  position: relative;
+  display: inline-block;
+  padding-bottom: .25rem;
+}
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.35rem;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: all .22s ease;
+  transform: translateX(-50%);
+  border-radius: 99px;
+}
+.nav-link-underline:hover::after {
+  width: 75%;
+}
+
+/* 商品卡 hover */
+.product-card-premium {
+  position: relative;
+  overflow: hidden;
+  transition: transform .22s ease, box-shadow .22s ease, border .22s ease;
+  background: var(--card);
+  border: 1px solid rgba(15,23,42,.03);
+  border-radius: 1.05rem;
+}
+.product-card-premium:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 35px rgba(15,23,42,.10);
+  border: 1px solid rgba(124,58,237,.35);
+}
+.product-card-premium .product-img {
+  transition: transform .25s ease;
+}
+.product-card-premium:hover .product-img {
+  transform: scale(1.03);
+}
+.product-card-premium .product-hover-action {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  background: rgba(255,255,255,.9);
+  color: #111;
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: .65rem;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: .22s ease;
+  backdrop-filter: blur(4px);
+}
+.product-card-premium:hover .product-hover-action {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 分類 hover */
+.cat-pill {
+  background: rgba(255,255,255,.7);
+  border:1px solid rgba(15,23,42,.03);
+  border-radius:9999px;
+  padding:.35rem .8rem .25rem;
+  font-size:.7rem;
+  cursor:pointer;
+  white-space:nowrap;
+  transition: transform .14s ease, box-shadow .14s ease, border .14s ease;
+}
+.cat-pill.active {
+  background: rgba(124,58,237,.12);
+  border: 1px solid rgba(124,58,237,.55);
+  color: #0f172a;
+}
+.cat-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(15,23,42,.06);
+}
+
+/* 進場動畫：向右滑入 */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+/* 初始狀態 */
+.reveal-right {
+  opacity: 0;
+  transform: translateX(32px);
+  will-change: transform, opacity;
+}
+.reveal-right.show {
+  animation: slideInRight .45s ease forwards;
+}
+
+/* 2K 適配 */
+@media (min-width: 1440px) {
+  :root { --maxw: 1320px; }
+}
+@media (min-width: 1920px) {
+  :root { --maxw: 1500px; }
+}
+/* 1080*1920 portrait */
+@media (max-width: 1080px) and (orientation: portrait) {
+  body { font-size: 15px; }
+}
+
+
+/* ===== 9:16 portrait fill =====
+   這段是給 1080×1920、720×1280 那種直向，比例是 9:16 或更高的
+*/
+@media (orientation: portrait) and (max-aspect-ratio: 9/16) {
+  :root {
+    /* 直向時主容器寬一點，因為高很多 */
+    --maxw: 100%;
+  }
+
+  body {
+    /* 讓背景直接吃滿整台 */
+    min-height: 100vh;
+  }
+
+  /* 頂bar不要太高，不然會壓 hero */
+  .topbar {
+    padding: .35rem .7rem .3rem;
+  }
+
+  /* hero 要吃滿剩下的高 */
+  .hero {
+    /* header 大概 56px + topbar ~28px，所以用 calc */
+    min-height: calc(100vh - 56px - 30px);
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding-inline: .7rem;
+  }
+
+  .hero-left,
+  .hero-right {
+    width: 100%;
+  }
+
+  /* 右邊那兩塊 banner 改成一排往下排 */
+  .hero-right {
+    grid-template-columns: 1fr;
+  }
+
+  /* 商品區塊也拉滿，減少左右留白 */
+  .section {
+    padding: 0 .7rem 1.5rem;
+  }
+
+  /* 商品卡一列2個，剛好滿 */
+  .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+  }
+
+  /* nav 收起來用漢堡 */
+  .nav {
+    padding-inline: .7rem;
+  }
+}
+
+/* ===== 直向但比例比較寬 (>=9:16)，也吃滿 ===== */
+@media (orientation: portrait) and (min-aspect-ratio: 9/16) {
+  .hero {
+    min-height: calc(100vh - 56px - 30px);
+  }
+}
+
+.hero-full {
+  /* 桌機時不要硬塞滿，給它一個最大高 */
+  min-height: 520px;
+  align-items: stretch;
+}
+@media (orientation: portrait) {
+  .hero-full {
+    min-height: calc(100vh - 56px - 30px); /* 跟上面一致 */
+  }
+}
+
