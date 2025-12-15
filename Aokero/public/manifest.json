@@ -1,0 +1,9 @@
+{
+  "name": "Aokero Dual Upscaler",
+  "short_name": "AokeroSR",
+  "display": "standalone",
+  "start_url": "/",
+  "background_color": "#0b1524",
+  "theme_color": "#0b1524",
+  "icons": []
+}
